@@ -1,0 +1,15 @@
+@model string
+@{
+    var normalized = (Model ?? string.Empty).Trim();
+    var badgeClass = normalized switch
+    {
+        "Active" => "status-pill status-active",
+        "Low Stock" => "status-pill status-low",
+        "Out of Stock" => "status-pill status-out",
+        _ => "status-pill status-inactive"
+    };
+}
+<span class="@badgeClass">
+    <span class="status-pill-dot"></span>
+    @normalized
+</span>

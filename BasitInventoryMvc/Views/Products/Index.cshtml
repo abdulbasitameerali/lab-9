@@ -1,0 +1,163 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Inventory Catalog";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Inventory Catalog</h1>
+        <p class="text-secondary small mb-0">
+            Showing <strong>@Model.Items.Count</strong> item(s) &middot; Total Stock Value:
+            <strong>PKR @Model.Summary.TotalCatalogValue.ToString("N0")</strong>
+        </p>
+    </div>
+    <a asp-action="Create" class="btn btn-teal">
+        <i class="bi bi-plus-lg me-1"></i> Add Product
+    </a>
+</div>
+
+@if (TempData["ToastSuccess"] is string toastMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>@toastMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.DatabaseError))
+{
+    <div class="alert alert-warning d-flex align-items-start gap-3 mb-4" role="alert">
+        <i class="bi bi-database-exclamation fs-4"></i>
+        <div>
+            <div class="fw-bold">Database Not Initialized</div>
+            <div class="small">@Model.DatabaseError</div>
+        </div>
+    </div>
+}
+
+<section class="surface-card p-3 p-md-4 mb-4">
+    <form method="get" asp-action="Index" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="search" class="form-label small fw-semibold text-secondary mb-1">Search</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                <input id="search" name="search" value="@Model.SearchTerm" class="form-control"
+                       placeholder="Search by title, SKU, or description..." />
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label for="category" class="form-label small fw-semibold text-secondary mb-1">Category</label>
+            <select id="category" name="category" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat" selected="@(Model.SelectedCategory == cat)">@cat</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label for="status" class="form-label small fw-semibold text-secondary mb-1">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Active" selected="@(Model.SelectedStatus == "Active")">Active</option>
+                <option value="Low Stock" selected="@(Model.SelectedStatus == "Low Stock")">Low Stock</option>
+                <option value="Out of Stock" selected="@(Model.SelectedStatus == "Out of Stock")">Out of Stock</option>
+                <option value="Inactive" selected="@(Model.SelectedStatus == "Inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Reset Filters">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</section>
+
+<section class="surface-card overflow-hidden">
+    @if (Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table inventory-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Product</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="@item.ImageUrl" alt="@item.Title" class="table-thumb"
+                                         onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+                                    <div>
+                                        <a asp-action="Details" asp-route-id="@item.Id"
+                                           class="fw-semibold text-dark text-decoration-none d-block">
+                                            @item.Title
+                                        </a>
+                                        <span class="small text-secondary text-truncate d-inline-block" style="max-width: 260px;">
+                                            @item.Description
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="mono-badge">@item.Sku</span></td>
+                            <td><span class="category-label">@item.Category</span></td>
+                            <td class="fw-semibold">PKR @item.Price.ToString("N0")</td>
+                            <td>
+                                <span class="fw-semibold @(item.Quantity <= 5 ? "text-danger" : "text-dark")">
+                                    @item.Quantity
+                                </span>
+                                <span class="small text-secondary">units</span>
+                            </td>
+                            <td>
+                                <partial name="_StatusBadge" model="item.Status" />
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Item Actions">
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-outline-secondary" title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-outline-warning text-dark" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id"
+                                       class="btn btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state text-center py-5 px-3">
+            <i class="bi bi-box2 fs-1 text-secondary d-block mb-2"></i>
+            <h2 class="h5 fw-bold">No matching products</h2>
+            <p class="text-secondary small mb-3">
+                Try clearing your filters or create a new inventory item.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+                <a asp-action="Create" class="btn btn-teal btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Add Product
+                </a>
+            </div>
+        </div>
+    }
+</section>

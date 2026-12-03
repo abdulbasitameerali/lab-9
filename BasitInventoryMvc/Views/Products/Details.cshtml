@@ -1,0 +1,75 @@
+@model InventoryItem
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Inventory</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Sku</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-0">@Model.Title</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+            <i class="bi bi-pencil me-1"></i> Edit
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i> Delete
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="surface-card p-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-5">
+            <div class="detail-media-box">
+                <img src="@Model.ImageUrl" alt="@Model.Title" class="img-fluid rounded-3"
+                     onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="mono-badge">@Model.Sku</span>
+                <span class="category-label">@Model.Category</span>
+                <partial name="_StatusBadge" model="Model.Status" />
+            </div>
+
+            <h2 class="h4 fw-bold mb-2">@Model.Title</h2>
+            <p class="text-secondary mb-4">@Model.Description</p>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-4">
+                    <div class="detail-stat-box">
+                        <div class="small text-secondary">Unit Price</div>
+                        <div class="fs-5 fw-bold text-dark">PKR @Model.Price.ToString("N0")</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="detail-stat-box">
+                        <div class="small text-secondary">Available Stock</div>
+                        <div class="fs-5 fw-bold text-dark">@Model.Quantity units</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="detail-stat-box">
+                        <div class="small text-secondary">Stock Valuation</div>
+                        <div class="fs-5 fw-bold text-teal">PKR @((Model.Price * Model.Quantity).ToString("N0"))</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="small text-secondary border-top pt-3 d-flex flex-wrap justify-content-between gap-2">
+                <span>Record ID: <strong class="mono-text">#@Model.Id</strong></span>
+                <span>Created (UTC): <strong>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</strong></span>
+            </div>
+        </div>
+    </div>
+</div>

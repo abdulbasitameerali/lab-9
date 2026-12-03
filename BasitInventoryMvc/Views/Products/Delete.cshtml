@@ -1,0 +1,50 @@
+@model InventoryItem
+@{
+    ViewData["Title"] = "Delete Product";
+}
+
+<div class="mx-auto" style="max-width: 720px;">
+    <div class="surface-card p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="icon-badge icon-badge-danger">
+                <i class="bi bi-trash3-fill"></i>
+            </div>
+            <div>
+                <h1 class="h4 fw-bold mb-0">Confirm Product Deletion</h1>
+                <p class="text-secondary small mb-0">This permanently deletes the item from SQL Server.</p>
+            </div>
+        </div>
+
+        <div class="alert alert-danger bg-danger-subtle border-danger-subtle text-danger-emphasis small mb-4">
+            You are about to remove <strong>@Model.Title</strong> (<span class="mono-text">@Model.Sku</span>). This action cannot be undone.
+        </div>
+
+        <div class="row g-3 align-items-center p-3 rounded-3 bg-light border mb-4">
+            <div class="col-sm-4">
+                <img src="@Model.ImageUrl" alt="@Model.Title" class="img-fluid rounded-2 bg-white border p-2"
+                     onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+            </div>
+            <div class="col-sm-8">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="mono-badge">@Model.Sku</span>
+                    <span class="category-label">@Model.Category</span>
+                    <partial name="_StatusBadge" model="Model.Status" />
+                </div>
+                <h2 class="h5 fw-bold mb-1">@Model.Title</h2>
+                <p class="small text-secondary mb-2">@Model.Description</p>
+                <div class="small">
+                    <span class="me-3"><strong>Price:</strong> PKR @Model.Price.ToString("N0")</span>
+                    <span><strong>Quantity:</strong> @Model.Quantity units</span>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i> Permanently Delete
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@model InventoryItem
+
+<aside class="surface-card p-4 sticky-preview">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="small fw-bold text-uppercase text-secondary">Live Card Preview</span>
+        <span class="badge text-bg-light border">Preview</span>
+    </div>
+
+    <div class="product-tile">
+        <div class="product-tile-media">
+            <img id="previewImage"
+                 src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/products/placeholder.svg" : Model.ImageUrl)"
+                 alt="Preview"
+                 onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+            <span id="previewSku" class="sku-chip">@(string.IsNullOrWhiteSpace(Model.Sku) ? "BST-0000" : Model.Sku)</span>
+        </div>
+        <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                <span id="previewCategory" class="category-label">@(string.IsNullOrWhiteSpace(Model.Category) ? "Category" : Model.Category)</span>
+                <span id="previewStatus" class="status-pill status-active">
+                    <span class="status-pill-dot"></span>
+                    <span>@(string.IsNullOrWhiteSpace(Model.Status) ? "Active" : Model.Status)</span>
+                </span>
+            </div>
+            <h3 id="previewTitle" class="h6 fw-bold mb-1">
+                @(string.IsNullOrWhiteSpace(Model.Title) ? "Product Title" : Model.Title)
+            </h3>
+            <p id="previewDescription" class="small text-secondary mb-3">
+                @(string.IsNullOrWhiteSpace(Model.Description) ? "Product description will appear here as you type." : Model.Description)
+            </p>
+            <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                <div id="previewPrice" class="fw-bold text-dark">PKR @Model.Price.ToString("N0")</div>
+                <div id="previewQuantity" class="small text-secondary">Qty: @Model.Quantity</div>
+            </div>
+        </div>
+    </div>
+</aside>

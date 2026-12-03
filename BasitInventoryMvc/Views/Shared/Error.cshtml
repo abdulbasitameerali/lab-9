@@ -1,0 +1,25 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="surface-card p-4 p-md-5 text-center mx-auto" style="max-width: 640px;">
+    <div class="icon-badge icon-badge-danger mx-auto mb-3">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+    </div>
+    <h1 class="h3 fw-bold mb-2">Something went wrong</h1>
+    <p class="text-secondary mb-4">
+        An unexpected error occurred while processing your request. Please verify your SQL Server connection and try again.
+    </p>
+
+    @if (Model.ShowRequestId)
+    {
+        <div class="alert alert-light border small mono-text mb-4">
+            Request ID: @Model.RequestId
+        </div>
+    }
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-teal">
+        <i class="bi bi-arrow-left me-1"></i> Return to Dashboard
+    </a>
+</div>

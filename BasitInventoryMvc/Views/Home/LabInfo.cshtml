@@ -1,0 +1,71 @@
+@{
+    ViewData["Title"] = "Lab 09 Information";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="surface-card p-4 h-100">
+            <span class="badge rounded-pill text-bg-light border mb-3 px-3 py-2">
+                <i class="bi bi-person-badge me-1 text-teal"></i> Student Profile
+            </span>
+            <h1 class="h3 fw-bold mb-1">Abdul Basit</h1>
+            <p class="mono-text text-teal fw-semibold mb-3">Roll Number: 24-ST-022</p>
+            <p class="text-secondary mb-4">
+                <strong>BasitStock</strong> was engineered for <strong>Lab 09</strong> to demonstrate clean separation
+                of concerns in ASP.NET Core 8.0 MVC using an interface-driven ADO.NET repository and Microsoft SQL Server.
+            </p>
+
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-secondary">Framework</span>
+                    <span class="fw-semibold">ASP.NET Core 8.0 MVC</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-secondary">Database Driver</span>
+                    <span class="fw-semibold mono-text">Microsoft.Data.SqlClient</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-secondary">Database Name</span>
+                    <span class="fw-semibold mono-text">BasitInventoryDb</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-secondary">Primary Table</span>
+                    <span class="fw-semibold mono-text">dbo.InventoryItems</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Architecture &amp; SQL Setup</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="fw-bold mb-1"><i class="bi bi-plug me-1 text-teal"></i> Connection Factory</div>
+                        <p class="small text-secondary mb-0">
+                            <code>ISqlConnectionFactory</code> centralizes SQL Server connection creation from
+                            <code>appsettings.json</code>.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="fw-bold mb-1"><i class="bi bi-shield-check me-1 text-teal"></i> Parameterized CRUD</div>
+                        <p class="small text-secondary mb-0">
+                            <code>SqlInventoryRepository</code> executes parameterized SQL queries for search, filtering,
+                            create, update, and delete.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="h6 fw-bold mb-2">Initialize LocalDB via CLI</h3>
+            <pre class="code-block mb-3"><code>sqlcmd -S "(localdb)\MSSQLLocalDB" -i sql\CreateInventoryDb.sql</code></pre>
+
+            <a asp-controller="Products" asp-action="Index" class="btn btn-teal">
+                <i class="bi bi-box-seam me-1"></i> Go to Inventory Catalog
+            </a>
+        </div>
+    </div>
+</div>

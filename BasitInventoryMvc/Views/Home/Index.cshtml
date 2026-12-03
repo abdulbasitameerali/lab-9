@@ -1,0 +1,158 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Inventory Dashboard";
+}
+
+<section class="hero-banner mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="hero-kicker mb-2">
+                <i class="bi bi-layers-half me-1"></i>
+                ASP.NET Core MVC &middot; ADO.NET SQL Server CRUD
+            </div>
+            <h1 class="hero-title mb-2">Welcome to BasitStock Inventory Portal</h1>
+            <p class="hero-subtitle mb-3">
+                Manage product records, track unit availability, and monitor catalog valuation in real time using
+                parameterized <span class="mono-text">Microsoft.Data.SqlClient</span> queries.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-teal">
+                    <i class="bi bi-box-seam me-1"></i> Open Inventory Catalog
+                </a>
+                <a asp-controller="Products" asp-action="Create" class="btn btn-hero-outline">
+                    <i class="bi bi-plus-lg me-1"></i> Add New Product
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="student-summary-card">
+                <div class="small text-uppercase fw-semibold opacity-75 mb-1">Lab 09 Submission</div>
+                <div class="fs-5 fw-bold mb-1">Abdul Basit</div>
+                <div class="mono-text small mb-3">Roll No: 24-ST-022</div>
+                <div class="d-flex justify-content-between small border-top border-light border-opacity-25 pt-2">
+                    <span>Data Layer</span>
+                    <span class="fw-semibold">ADO.NET + MSSQL</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.DatabaseError))
+{
+    <div class="alert alert-warning border-warning-subtle d-flex align-items-start gap-3 mb-4" role="alert">
+        <i class="bi bi-database-exclamation fs-4 mt-1"></i>
+        <div>
+            <div class="fw-bold">Database Setup Required</div>
+            <div class="small mb-1">@Model.DatabaseError</div>
+            <code class="small">sqlcmd -S "(localdb)\MSSQLLocalDB" -i sql\CreateInventoryDb.sql</code>
+        </div>
+    </div>
+}
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-teal"><i class="bi bi-boxes"></i></div>
+            <div>
+                <div class="kpi-label">Total Products</div>
+                <div class="kpi-value">@Model.Summary.TotalProducts</div>
+                <div class="kpi-sub">@Model.Summary.ActiveCount active listings</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-indigo"><i class="bi bi-stack"></i></div>
+            <div>
+                <div class="kpi-label">Units in Stock</div>
+                <div class="kpi-value">@Model.Summary.TotalUnits.ToString("N0")</div>
+                <div class="kpi-sub">Across all categories</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-emerald"><i class="bi bi-currency-dollar"></i></div>
+            <div>
+                <div class="kpi-label">Catalog Value</div>
+                <div class="kpi-value">PKR @Model.Summary.TotalCatalogValue.ToString("N0")</div>
+                <div class="kpi-sub">Price &times; available stock</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-amber"><i class="bi bi-exclamation-circle"></i></div>
+            <div>
+                <div class="kpi-label">Needs Attention</div>
+                <div class="kpi-value">@Model.Summary.AttentionCount</div>
+                <div class="kpi-sub">Low or out-of-stock items</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="surface-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Recently Added Inventory</h2>
+            <p class="text-secondary small mb-0">Latest items recorded in <span class="mono-text">dbo.InventoryItems</span></p>
+        </div>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            View All Items <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    @if (Model.RecentItems.Any())
+    {
+        <div class="row g-3">
+            @foreach (var item in Model.RecentItems)
+            {
+                <div class="col-md-6 col-xl-3">
+                    <article class="product-tile h-100 d-flex flex-column">
+                        <div class="product-tile-media">
+                            <img src="@item.ImageUrl" alt="@item.Title"
+                                 onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+                            <span class="sku-chip">@item.Sku</span>
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                                <span class="category-label">@item.Category</span>
+                                <partial name="_StatusBadge" model="item.Status" />
+                            </div>
+                            <h3 class="h6 fw-bold mb-1 text-truncate" title="@item.Title">@item.Title</h3>
+                            <p class="small text-secondary line-clamp-2 mb-3">@item.Description</p>
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold text-dark">PKR @item.Price.ToString("N0")</div>
+                                    <div class="small text-secondary">Qty: @item.Quantity</div>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-light border" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-controller="Products" asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-light border" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state text-center py-4">
+            <i class="bi bi-inbox fs-2 text-secondary mb-2 d-block"></i>
+            <p class="text-secondary mb-3">No inventory items found yet.</p>
+            <a asp-controller="Products" asp-action="Create" class="btn btn-teal btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Create First Product
+            </a>
+        </div>
+    }
+</section>

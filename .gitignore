@@ -1,0 +1,16 @@
+## Visual Studio / .NET Core .gitignore
+.vs/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+bin/
+obj/
+out/
+PublishProfiles/
+TestResults/
+*.log
+*.tmp
+appsettings.Local.json
+.DS_Store
+Thumbs.db
